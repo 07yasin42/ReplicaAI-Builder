@@ -24,9 +24,11 @@ jobs:
 
     steps:
       - name: Validate repository
+        env:
+          SOURCE_REPOSITORY: ${{ inputs.repository }}
         shell: bash
         run: |
-          if [[ ! "${{ inputs.repository }}" =~ ^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$ ]]; then
+          if [[ ! "$SOURCE_REPOSITORY" =~ ^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$ ]]; then
             echo "Invalid repository format"
             exit 1
           fi
@@ -53,7 +55,6 @@ jobs:
             echo "Gradle wrapper not found"
             exit 1
           fi
-
           chmod +x gradlew
           ./gradlew --no-daemon assembleDebug
 
@@ -62,12 +63,10 @@ jobs:
         shell: bash
         run: |
           APK=$(find source -type f -path "*/build/outputs/apk/*/*.apk" | head -n 1)
-
           if [ -z "$APK" ]; then
             echo "APK not found"
             exit 1
           fi
-
           echo "path=$APK" >> "$GITHUB_OUTPUT"
 
       - name: Upload APK artifact
