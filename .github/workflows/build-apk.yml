@@ -1,6 +1,8 @@
 
 name: ReplicaAI APK Builder
 
+run-name: ReplicaAI APK build - ${{ inputs.request_id }}
+
 on:
   workflow_dispatch:
     inputs:
@@ -13,6 +15,10 @@ on:
         required: false
         default: "main"
         type: string
+      request_id:
+        description: "Unique ReplicaAI build request ID"
+        required: true
+        type: string
 
 permissions:
   contents: read
@@ -23,13 +29,25 @@ jobs:
     timeout-minutes: 30
 
     steps:
-      - name: Validate repository
+      - name: Validate inputs
         env:
           SOURCE_REPOSITORY: ${{ inputs.repository }}
+          SOURCE_BRANCH: ${{ inputs.branch }}
+          REQUEST_ID: ${{ inputs.request_id }}
         shell: bash
         run: |
           if [[ ! "$SOURCE_REPOSITORY" =~ ^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$ ]]; then
             echo "Invalid repository format"
+            exit 1
+          fi
+
+          if [[ ! "$SOURCE_BRANCH" =~ ^[A-Za-z0-9_./-]+$ ]]; then
+            echo "Invalid branch format"
+            exit 1
+          fi
+
+          if [[ ! "$REQUEST_ID" =~ ^[A-Za-z0-9_-]{8,80}$ ]]; then
+            echo "Invalid request ID"
             exit 1
           fi
 
